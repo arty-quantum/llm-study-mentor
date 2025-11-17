@@ -1,0 +1,51 @@
+app:
+  project_name: "LLM-to-LoRA Study Mentor"
+  environment: "local"  # local, dev, prod
+
+models:
+  base_model_name: "mistralai/Mistral-7B-Instruct-v0.2"
+  small_model_name: "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+  device: "auto"         # "cuda", "cpu", or "auto"
+  dtype: "bfloat16"      # "float16" | "bfloat16" | "float32"
+  max_new_tokens: 256
+  temperature: 0.3
+
+lora:
+  type: "lora"           # "lora" or "qlora" (Phase 2+)
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+  adapter_output_dir: "data/lora_adapters/default"
+
+rag:
+  vector_store: "chroma"   # Phase 1 backend; pluggable later
+  embedding_model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  persist_dir: "data/vector_store/default"
+  chunk_size: 512
+  chunk_overlap: 64
+  top_k: 3
+
+data:
+  # Only for tiny local test samples; canonical docs live in MinIO.
+  raw_docs_dir: "data/raw_docs"
+  processed_dir: "data/processed"
+  lora_datasets_dir: "data/lora_datasets"
+  eval_dir: "data/eval"
+
+minio:
+  enabled: true
+  endpoint: "http://minio:9000"
+
+  # Names of the env vars that hold credentials and bucket names.
+  access_key_env: "MINIO_ACCESS_KEY"
+  secret_key_env: "MINIO_SECRET_KEY"
+  region_env: "MINIO_REGION"
+  docs_bucket_env: "MINIO_DOCS_BUCKET"
+  artifacts_bucket_env: "MINIO_ARTIFACTS_BUCKET"
+
+  # Optional logical root inside docs bucket for this project,
+  # e.g. "Quran/", "Hadith/", "Books/Arabic/".
+  docs_prefix: ""
